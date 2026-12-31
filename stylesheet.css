@@ -650,8 +650,8 @@ main {
   margin: 0;
   margin-bottom: 8px;
   margin-right: 10px;
-  /* コピーライト下の余白（以前は100px）。iPhoneのホームバー分は safe-area で足す */
-  padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)) 0;
+  /* コピーライト下の余白 8px（以前は100px）。iPhoneのホームバー分は safe-area で足す */
+  padding: 0 0 calc(8px + env(safe-area-inset-bottom, 0px)) 0;
   color: var(--color-text-faint);
 }
 
@@ -893,4 +893,54 @@ main {
   0%   { opacity: 1; }
   70%  { opacity: 1; }
   100% { opacity: 0; display: none; pointer-events: none; }
+}
+
+/* ページ遷移：今のページは左へ抜け、次のページは右から入る
+   （トップ→作品ページ、作品ページの右矢印→次の作品。ヘッダーと右下の固定ボタンは動かさない） */
+html.page-sliding,
+html.page-slide-in {
+  overflow-x: hidden;
+}
+body.page-slide-out > *:not(.next-project-fixed):not(.header) {
+  animation: pageSlideOut 0.34s cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+}
+html.page-slide-in body > *:not(.next-project-fixed):not(.header) {
+  animation: pageSlideIn 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes pageSlideOut {
+  0%   { transform: none; opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translateX(-40vw); opacity: 0; }
+}
+@keyframes pageSlideIn {
+  0%   { transform: translateX(40vw); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.page-slide-out > *, html.page-slide-in body > * { animation: none; }
+}
+
+/* 対応ブラウザ（最近のChrome・Safari）：前のページを左へ押し出しながら次のページが右から入る */
+@view-transition { navigation: auto; }
+.header { view-transition-name: site-header; }
+.next-project-fixed { view-transition-name: next-button; }
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-group(next-button),
+::view-transition-old(next-button),
+::view-transition-new(next-button) {
+  animation: none;
+}
+html:active-view-transition-type(slide)::view-transition-old(root) {
+  animation: vtSlideOut 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+html:active-view-transition-type(slide)::view-transition-new(root) {
+  animation: vtSlideIn 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes vtSlideOut { to   { transform: translateX(-100%); } }
+@keyframes vtSlideIn  { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

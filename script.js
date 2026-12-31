@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
          href.includes('/') && !href.includes('://'))) {
       // project(index) → サブページ（1.html, 2.html など）のときはフェードせずそのまま遷移（白＞黒の背景変更なし）
       // project → aboutme（a.html）のときもフェードせずそのまま遷移（黒＞黒のままでよい）
-      const isWorkSubpage = /^\d+\.html$/.test(href) || href === '0_temple.html';
+      const isWorkSubpage = /^\d+a?\.html$/.test(href) || href === '0_temple.html';
       const isAboutMe = href === 'aboutme.html' || href.endsWith('/aboutme.html');
       if (isWorkSubpage || isAboutMe) {
         return; // 通常のリンク遷移のまま
@@ -130,9 +130,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // index: スクロール速度に応じて画像を14%縮小（最大速度時）。止まっている時は100%。滑らかに比例。
+  // 2026-12-31 演出をオフ。戻すときは true にする
+  const ENABLE_SCROLL_SCALE = false;
   const contentSection = document.getElementById("content-section");
   const imageGrid = contentSection?.querySelector(".image-grid");
-  if (contentSection && imageGrid) {
+  if (ENABLE_SCROLL_SCALE && contentSection && imageGrid) {
     const MAX_SPEED = 2500;   // px/s 以上を「最大速度」とする
     const SMOOTH = 0.15;      // 速度の平滑化（小さいほどなめらか）
     const EASE = 0.12;        // スケールの追従（小さいほどなめらか）
@@ -160,12 +162,36 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+// 右矢印（次の作品）とトップの作品リンク：画面が右へ移動するように見せてから遷移
+document.addEventListener("DOMContentLoaded", () => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SUPPORTS_VT = "onpagereveal" in window;
+  document.querySelectorAll(".next-project-button, #content-section .image-link").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      try { sessionStorage.setItem("pageSlideIn", "1"); } catch (_) {}
+      // ページ遷移アニメーション（View Transitions）対応ブラウザは、ブラウザに任せてそのまま遷移
+      if (SUPPORTS_VT) return;
+      e.preventDefault();
+      document.documentElement.classList.add("page-sliding");
+      document.body.classList.add("page-slide-out");
+      setTimeout(() => { window.location.href = a.href; }, 320);
+    });
+  });
+  // 戻るボタンでキャッシュから復元されたとき、退場状態を解除
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      document.body.classList.remove("page-slide-out");
+      document.documentElement.classList.remove("page-sliding");
+    }
+  });
+});
 
-
-
-
-
-
-
-
-
+// View Transitions：スライド対象の遷移以外（ナビ・戻るなど）はアニメーションしない
+window.addEventListener("pageswap", (e) => {
+  if (!e.viewTransition) return;
+  let f = null;
+  try { f = sessionStorage.getItem("pageSlideIn"); } catch (_) {}
+  if (f) e.viewTransition.types.add("slide");
+  else e.viewTransition.skipTransition();
+});
