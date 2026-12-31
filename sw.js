@@ -1,4 +1,4 @@
-const CACHE_NAME = 'akeru-min-portfolio-v8';
+const CACHE_NAME = 'akeru-min-portfolio-v9';
 
 function getBase() {
   const path = self.location.pathname.replace(/\/sw\.js$/, '');

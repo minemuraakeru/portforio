@@ -650,8 +650,8 @@ main {
   margin: 0;
   margin-bottom: 8px;
   margin-right: 10px;
-  /* カンマ区切りは無効 → スペース区切りのショートハンド */
-  padding: 0 0 100px 0;
+  /* コピーライト下の余白（以前は100px）。iPhoneのホームバー分は safe-area で足す */
+  padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)) 0;
   color: var(--color-text-faint);
 }
 
